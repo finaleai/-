@@ -1,0 +1,175 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09171e"><title>潮蚀 · 潮汐试炼 | TIDEFALL</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--hot:#ff743f;--foam:#79f6ec;--pad:clamp(18px,3.3vw,70px)}
+body{margin:0;background:#09171e;color:#f6f6ed;overflow:hidden;touch-action:none;font:16px "Microsoft YaHei",sans-serif}
+button{color:inherit;cursor:pointer;font:bold 16px inherit;font-family:inherit;font-size:16px;background:#08141b88;border:1px solid #d2e3e655;transition:background .18s,border-color .18s,transform .18s;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:3px;padding:0 18px;min-height:44px}
+button:hover,button:focus-visible{border-color:#fff;background:#49717caa;outline:none}button:active{transform:scale(.96)}
+[hidden]{display:none!important}
+#world,#fx,#lens,#home,#hud,#overlay,#touch,#shade{position:fixed;inset:0;width:100%;height:100%}
+#world{display:block;filter:contrast(1.12) saturate(.94)}
+#fx,#lens,#hud,#shade,#touch{pointer-events:none}
+#lens{background:radial-gradient(ellipse at center,transparent 38%,#03101b36 77%,#01070b94 115%);box-shadow:inset 0 0 100px #03101955}
+#home{background:linear-gradient(90deg,#030d15eb,#061520ac 22%,#05111d16 53%,transparent 78%),linear-gradient(0deg,#031018aa,transparent 28%)}
+nav{position:fixed;top:var(--pad);right:var(--pad);display:flex;gap:9px;z-index:3}
+nav button,.icon{width:45px;height:45px;padding:0;backdrop-filter:blur(10px)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#brand{position:absolute;left:var(--pad);top:var(--pad);display:flex;align-items:center;gap:12px;letter-spacing:3px;font-weight:bold;font-size:14px}
+#brand svg{width:42px;height:42px;stroke:var(--hot);stroke-width:2.25}
+#brand span{font:12px Consolas,monospace;color:#b0c7ce;letter-spacing:2px;display:block;margin-top:4px}
+#hero{position:absolute;left:8%;top:50%;transform:translateY(-49%);width:clamp(280px,min(32vw,56vh),620px)}
+#title{width:100%;display:block;margin-left:-2.3%;filter:drop-shadow(1px 5px 6px #0003)}
+#roman{display:flex;align-items:center;gap:5%;width:93%;color:var(--hot);font:900 clamp(16px,min(2.15vw,3.6vh),38px) Arial;letter-spacing:.32em;margin-top:1%}
+#roman:after,#roman:before{content:'';flex:1;height:2px;background:currentColor}#roman:after{margin-left:-.32em}
+#desc{color:#e2edf0;font-size:clamp(16px,1.24vw,22px);letter-spacing:.11em;line-height:1.7;margin:clamp(20px,4.6vh,65px) 0 2.8vh;text-shadow:1px 1px 5px black}
+#actions{display:flex;gap:10px;width:95%;max-width:440px}
+#actions button{height:clamp(54px,7.8vh,80px);padding:0 12px;letter-spacing:.1em;font-weight:700;white-space:nowrap}
+.primary{background:var(--hot);color:#140e09;border-color:#ff996f;font-weight:900;min-height:50px;letter-spacing:2px}
+.primary:hover,.primary:focus-visible{background:#ff946a;border-color:#ffb69b}
+#start{flex:1.55;font-size:clamp(18px,1.45vw,28px);box-shadow:0 6px 32px #ed490e2e}
+#help{flex:1}
+#record{position:absolute;bottom:var(--pad);left:var(--pad);font-size:14px;color:#bed1d6;display:flex;align-items:center;gap:10px}
+#record svg{width:18px;color:var(--hot)}
+#shade{background:radial-gradient(ellipse,#ff210000 38%,#ff2900b3);opacity:0}
+#hud{font-weight:700;text-shadow:0 2px 5px #020608;letter-spacing:1px}
+#round,#health,#battery,#status,#notice{position:absolute}
+#round{top:var(--pad);left:var(--pad);line-height:1.6}
+#round b{font:900 25px Arial;color:var(--hot);margin:0 6px}
+#count{font-size:14px}
+#health,#battery{bottom:var(--pad);font:700 16px Arial}
+#health{left:var(--pad)}#battery{right:var(--pad);text-align:right}
+#health b,#battery b{font:900 clamp(32px,4vw,58px) Arial;letter-spacing:-1px}
+#hpbar,#power{width:clamp(105px,13vw,210px);height:6px;background:#122731aa;transform:skew(-15deg);margin:6px 0 11px}
+#hpbar i,#power i{background:var(--foam);height:100%;display:block}
+#power i{background:var(--hot)}
+#status,#notice{left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#notice{top:22%;font-size:clamp(18px,2.2vw,38px);letter-spacing:.22em}#status{bottom:18%;color:var(--foam)}
+#overlay{display:grid;place-items:center;z-index:10;background:#031016aa;backdrop-filter:blur(7px);padding:16px}
+section{position:relative;width:min(505px,100%);max-height:94dvh;overflow:auto;padding:clamp(22px,4vh,40px);background:linear-gradient(140deg,#162b35fa,#071219fa);border:1px solid #aacdd037;border-top:3px solid var(--hot);box-shadow:0 25px 90px #0007}
+h2{font-size:30px;letter-spacing:3px;margin:0 0 15px}
+p{margin:12px 0;line-height:1.75;color:#c8dadd}
+#close{position:absolute;top:15px;right:15px;font-size:24px}
+#keys{margin:20px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;font-size:14px}
+#keys span{display:flex;align-items:center;gap:9px}
+kbd{font:700 14px Consolas,monospace;min-width:34px;background:#42606a66;text-align:center;padding:5px;border:1px solid #c2eaff44;border-radius:3px}
+label{display:flex;justify-content:space-between;align-items:center;margin:20px 0;gap:12px}
+input{width:50%;accent-color:var(--hot)}
+.row{display:flex;gap:9px;margin-top:22px}.row button{flex:auto}
+#touch button,#stick{pointer-events:auto;position:absolute;border-radius:50%;width:58px;height:58px;padding:0;background:#05141c7a;border:1px solid #d9ffff73}
+#stick{width:108px;height:108px;bottom:22%;left:7%;display:grid;place-items:center}
+#knob{width:46px;height:46px;border-radius:100%;background:#d9ffff66}
+#touch #zap{bottom:25%;right:7%;width:80px;height:80px;background:#c34a1ba6}#med{bottom:25%;right:calc(7% + 90px)}#charge{bottom:calc(25% + 88px);right:7%}
+@media(max-aspect-ratio:1/1){
+ #hero{left:7%;width:min(77vw,410px);top:auto;bottom:12%;transform:none}
+ #home{background:linear-gradient(0deg,#06101bf5,#06101b96 38%,transparent 72%)}
+ #title{width:76%}#roman{width:70%;font-size:18px}#desc{margin:21px 0 14px}#actions{width:100%}#brand{gap:7px;font-size:12px}#brand span{letter-spacing:1px}nav{gap:6px}nav button{width:38px;min-height:38px;height:38px}
+ #keys{gap:9px 5px}#keys span{gap:5px}section{padding:20px}#status{bottom:40%}
+}
+@media(max-height:520px){#hero{width:290px;left:8%;top:50%}#title{width:73%}#roman{width:68%}#desc{margin:12px 0}#actions button{height:45px;min-height:45px}#brand,#record{display:none}#hpbar,#power{margin:2px 0}#health,#battery{bottom:10px}#touch #stick{bottom:24%}}
+
+#fund{font-size:14px;color:#ffcc70}#weapon{white-space:nowrap}#perks{font-size:14px;color:var(--foam)}
+#ledge,#boss{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#ledge:not(:empty){top:61%;padding:8px 15px;background:#071416cc;color:#ffcd6b;white-space:nowrap;border-bottom:2px solid #ffc65c;font-size:14px}
+#boss{top:6vh;width:27vw}#boss div{background:#091621cc;margin-top:6px}#bossHp{display:block;height:6px;background:#ff4660}
+#shop{position:fixed;inset:0;z-index:12;overflow:auto;background:radial-gradient(ellipse at 50% 0,#153843c9,#030b12f5 87%);backdrop-filter:blur(10px);touch-action:pan-y;overscroll-behavior:contain;display:flex;padding:20px 4vw}
+#shop *,#overlay,#overlay *{touch-action:pan-y}
+#market{width:min(990px,100%);margin:auto}
+#shop header,#shop footer,.subhead{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#shop h2{font-size:clamp(24px,3.1vw,42px);margin:0 0 5px}
+#payout,#receipt,#forecast{font-size:14px;color:#c3d9dd}
+#cash{font-size:clamp(21px,2.6vw,32px);color:#ffd27d;white-space:nowrap}
+.subhead{margin:18px 0 9px;font-size:17px;letter-spacing:1px}
+.subhead>small{color:#b6ccd2;letter-spacing:0}
+#shop button{border-radius:5px;transition:background .15s}
+#shop button:disabled{opacity:.51;cursor:default;transform:none}
+#shop #drawAgain{min-height:32px;font-size:14px;padding:4px 11px}
+#loot,#goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+#loot button,#goods button{position:relative;justify-content:flex-start;text-align:left;line-height:1.4;background:linear-gradient(120deg,#193b44b8,#12202caa);border:1px solid #c7f5ff33;padding:15px 14px;gap:12px}
+#shop button span{display:grid;gap:4px}
+#shop button small{font-size:14px;color:#bbccd1}
+#shop button b{font-size:17px}
+#shop svg{flex-shrink:0;color:var(--foam);width:24px;height:24px}
+#loot .choice{min-height:111px;border-top:2px solid var(--foam);background:linear-gradient(120deg,#245055,#102731);overflow:hidden}
+#loot .choice:after{content:'';position:absolute;right:-8px;top:-12px;transform:skew(-39deg);width:55px;height:30px;background:repeating-linear-gradient(90deg,#96fff71c 0 5px,transparent 5px 10px)}
+#loot svg{width:38px;height:38px}
+#loot .choice b{font-size:19px}
+#goods strong{font-size:15px;color:#ffd079;margin-left:auto;white-space:nowrap}
+#goods button:nth-child(2) svg{color:#cbacff}#goods button:nth-child(3) svg{color:#ff9154}
+#goods button:enabled:hover,#loot .choice:enabled:hover,#loot .choice.selected{opacity:1;background:#205256;border-color:var(--foam)}
+#loot .choice.selected:before{position:absolute;right:8px;top:5px;content:'✓';color:var(--foam)}
+#shop footer{border-top:1px solid #c7f5ff33;margin-top:21px;padding-top:17px}
+#receipt{color:var(--foam);margin-bottom:6px}
+#next{min-width:190px}
+#shop button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#swap{right:calc(7% + 88px);bottom:calc(25% + 78px)}
+#climb{left:calc(7% + 26px);bottom:calc(22% + 120px)}
+#freeze{left:calc(7% + 112px);bottom:calc(22% + 68px)}
+@media(max-width:880px){
+ #goods{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #loot .choice{flex-direction:column;align-items:flex-start}#loot svg{width:28px;height:28px}
+ #inventory{font-size:13px}
+}
+@media(max-width:620px){
+ #shop{padding:18px 12px}#shop footer{flex-direction:column;align-items:stretch;margin:14px 0 0;padding:12px 0}
+ #loot{grid-template-columns:1fr}#loot .choice{min-height:0;flex-direction:row;align-items:center;padding:9px 12px}
+ #shop button b,#loot .choice b{font-size:15px}#shop button small{font-size:13px}
+ #goods,#loot{gap:7px}#goods button{padding:9px;align-items:flex-start;gap:4px;flex-direction:column}
+ #goods button strong{margin-left:0}#goods svg{display:none}
+ .subhead{flex-wrap:wrap;font-size:15px;margin-top:12px}
+ #payout{font-size:12px}#cash{font-size:18px}
+ #boss{top:16%;width:60vw}
+ #hud #status{bottom:45%;font-size:13px}
+ #fund,#count,#packs,#weapon{font-size:12px}
+ #health,#battery{bottom:20px}#notice{font-size:16px}
+ #touch button{font-size:14px;width:51px;height:51px}
+ #touch #stick{width:90px;height:90px;bottom:21%}
+ #climb{bottom:calc(21% + 100px);left:7%}
+ #freeze{bottom:calc(21% + 100px);left:calc(7% + 58px)}
+ #touch #zap{height:67px;width:67px;bottom:21%;right:5%}
+ #med{right:calc(5% + 75px);bottom:21%}
+ #charge{right:5%;bottom:calc(21% + 75px)}
+ #swap{right:calc(5% + 63px);bottom:calc(21% + 75px)}
+ #ledge:not(:empty){top:57%;font-size:12px}
+}
+@media(max-height:490px) and (min-width:621px){
+ #touch #stick{bottom:26%;width:90px;height:90px}#climb{bottom:calc(26% + 98px)}
+ #status{font-size:13px}#boss{top:7%;font-size:13px}#hud #notice{top:28%}
+}
+</style></head><body>
+<canvas id="world" aria-label="风暴中的第九港区"></canvas><div id="lens"></div><canvas id="fx"></canvas><div id="shade"></div>
+<div id="home">
+<div id="brand"><svg viewBox="0 0 40 40"><path d="M3 24 20 4l17 20M8 24l12-14 12 14M2 27q4-4 9 0t9 0 9 0 9 0M2 33q4-4 9 0t9 0 9 0 9 0"/></svg><div>第九港区<span>PIER 09</span></div></div>
+<div id="hero"><canvas id="title" aria-label="潮蚀" width="1280" height="590"></canvas><div id="roman">TIDEFALL</div>
+<p id="desc">八波潮袭，逐波强化，守住码头。</p>
+<div id="actions"><button id="start" class="primary"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3 20 12 6 21Z"/></svg>开始游戏</button><button id="help">操作指南</button></div></div>
+<div id="record"><svg viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-5 1h10"/></svg>最高分 <strong id="best">0</strong></div>
+</div>
+<div id="hud" hidden><div id="round">潮袭 <b id="wave">01</b>/ 08<div id="count"></div><div id="fund"></div></div><div id="boss" hidden>沉船领主<div><i id="bossHp"></i></div></div><div id="ledge"></div><div id="notice"></div><div id="status"></div>
+<div id="health"><b id="hp"></b><div id="hpbar"><i></i></div><span id="packs"></span></div>
+<div id="battery"><b id="energy"></b> / <span id="cap">24</span><div id="power"><i></i></div><span id="weapon"></span></div></div>
+<nav>
+<button id="sound" aria-label="音效" title="音效 M"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+<button id="settings" title="设置与暂停" aria-label="设置与暂停"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m9 5 .8-3h4.4l.8 3 2 1.2 3-.7 2 3.6-2.1 2.2v2L22 15l-2 3.6-3-.7-2 1.2-.8 3H9.8l-.8-3-2-1.2-3 .7L2 15l2-2v-2L2 9l2-3.5 3 .7Z"/></svg></button>
+</nav>
+<div id="touch" hidden><div id="stick"><div id="knob"></div></div><button id="med">治疗</button><button id="charge">充能</button><button id="zap">攻击</button><button id="climb">攀爬</button><button id="swap">切换</button><button id="freeze">冰封</button></div>
+<div id="shop" hidden><div id="market">
+<header><div><h2 id="clearTitle"></h2><div id="payout"></div></div><b id="cash"></b></header>
+<div class="subhead"><b id="storeLabel"></b><button id="drawAgain"></button></div>
+<div id="loot"></div>
+<div class="subhead"><b>码头商店</b><small id="inventory"></small></div>
+<div id="goods"></div>
+<footer><div><div id="receipt" role="status"></div><div id="forecast"></div></div><button class="primary" id="next"></button></footer>
+</div></div>
+<div id="overlay" hidden><section>
+<button class="icon" id="close" aria-label="关闭">×</button><h2 id="heading"></h2><p id="summary"></p>
+<p id="perks"></p><div id="guide"><div id="keys">
+<span><kbd>WASD</kbd>移动</span><span><kbd>鼠标</kbd>转向</span><span><kbd>左键</kbd>持续攻击</span><span><kbd>右键</kbd>聚焦</span><span><kbd>R</kbd>充能</span><span><kbd>Q</kbd>治疗</span><span><kbd>Shift</kbd>疾跑</span><span><kbd>空格</kbd>跳跃</span><span><kbd>V</kbd>震退</span><span><kbd>F</kbd>攀爬</span><span><kbd>G</kbd>冰封</span><span><kbd>Esc</kbd>暂停</span></div>
+<p id="tip">1 电弧手套连击　2 霜晶枪贯穿减速　3 赤潮枪扇形击退。靠近黄边箱攀爬，注意跃礁者和毒液。青色补给箱可补充医疗包和电量。</p></div>
+<div id="options"><label>转向灵敏度<input id="sens" type="range" min="25" max="200" value="100"></label><label>音量<input id="volume" type="range" min="0" max="100" value="55"></label></div>
+<div class="row"><button id="proceed" class="primary"></button><button id="restart">重新开始</button><button id="back">主菜单</button></div></section></div>
+<script src="three.min.js"></script><script src="harbor.js"></script><script src="diver.js"></script><script src="gauntlet.js"></script><script src="game.js"></script></body></html>
+
+
