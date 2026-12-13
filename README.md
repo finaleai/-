@@ -1,6 +1,6 @@
 # 潮蚀 · 潮汐试炼
 直接用支持 WebGL 的桌面浏览器打开 index.html。所有模型和声音由游戏生成，运行不需要联网。three.min.js 随附的 MIT 许可见 LICENSE。
-试玩链接：   https://finaleai.github.io/-/
+试玩链接：   https://finaleai.github.io/chaoxishilian/
 
 ## 一局怎么玩
 开场有三种装备。1 电弧手套连续攻击，2 霜晶枪贯穿并减速，3 赤潮枪在近处扇形击退。鼠标滚轮也能切换。每把武器独立记录电量，R 充能。青色补给箱能补充医疗包和当前武器的电量。
